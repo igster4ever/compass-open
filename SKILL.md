@@ -22,10 +22,16 @@ One read-only call:
 ~/.claude/skills/compass/scripts/compass.sh brief <namespace> --with-flags
 ```
 Keep this command verbatim (the compass-pulse mod matches it to show ORIENT). It returns
-`brief_markdown`, a reality summary, recent sessions S-1 to S-5, an **Advisory inputs** JSON
-line, `code_context.md` when present, and the **Gate flags** JSON line (`orient-flags`). Run
+`brief_markdown`, a reality summary, recent sessions S-1 to S-5, pre-rendered **Advisories** and
+`🧰 Maintenance due` lines when they apply, `code_context.md` when present, and the **Gate flags**
+JSON line (`orient-flags`). Run
 `~/.claude/skills/compass/scripts/compass.sh expand-session <namespace> <session-id>` only for a
 recent session that carry-forward depends on.
+
+The brief cuts bullets short. For full text, never read or split `reality.md` yourself (a bullet
+can quote a heading): `list-reality-bullets <namespace> [--section "<header substring>"] --full`
+returns `{hash, section, text}` per bullet; `find-reality-bullet <namespace> '<substring>'`
+resolves one. Ops take the hash, never the full text.
 
 ### Step 2 — ORIENT
 
@@ -39,17 +45,14 @@ candidate), followed by:
 **Drift / gaps:** <1–3 specific gaps between intent and reality>
 (Fold any `⚠` line from the brief's `🔎 Ground` block into Drift / gaps.)
 📁 Code context (last session): <code_context.md as-is, only when present>
-🧰 Maintenance due: <the Gate flags `due` list> — `/compass maintain` when convenient.
+<the brief's Advisories lines, as is>
+<the brief's 🧰 Maintenance due line, as is: most urgent first>
 ```
-Omit the maintenance line when `due` is empty. It is one line, never a prompt.
+Each block appears only when the brief prints it. The maintenance line is never a prompt.
 
-**Conditional advisories:** if any of `session_complexity.elevated` ·
-`goal_stats.total_goals > 0 AND goal_stats.hit_rate < 70` · `reality_completeness.regression` ·
-`exploration_ratio.low` · `reality_structure_warnings` non-empty holds in the Advisory inputs, load
-`~/.claude/skills/compass/scripts/compass.sh prompt orient-brief-advisories --section "ORIENT brief — conditional advisory blocks"`
-and append the matching blocks. None → load nothing.
-
-Right after the brief, run silently `~/.claude/skills/compass/scripts/compass.sh surface-learnings <namespace>`.
+Right after the brief, run `~/.claude/skills/compass/scripts/compass.sh surface-learnings <namespace>`
+and ignore its output: it records that the top learnings were shown (`times_surfaced`), which feeds
+retrieval-staleness decay. Nothing to show or act on.
 
 ### Step 2c — Reality validation
 
@@ -68,7 +71,8 @@ Propose up to `suggested_goal_count.count` goals (default 4), grounded in the ga
 and tactical backlog. Each goal names an observable deliverable; rewrite any "look at /
 investigate / work on" goal into one. Order by execution sequence (dependencies first, structural
 before additive, riskier first) and add `*Order: <reason>*`. Tag each goal `E` (exploit) or `X`
-(explore). One screen:
+(explore). Never propose a goal that only `close-apply` can do (condense reality, re-bucket
+backlog): close-prepare carries those as `close_steps`. One screen:
 
 ```
 1. <goal> [E]
@@ -91,7 +95,8 @@ Tally the screens that waited for a response, in one call:
 ```bash
 ~/.claude/skills/compass/scripts/compass.sh tally-prompt <namespace> open <screen>[,<screen>...]
 ```
-Keys: `gate`, `orient`, `goals` (3).
+Keys: `gate`, `orient`, `goals` (3), and `question` for any extra question that waited for an
+answer (e.g. which strategic item to pull up).
 `auto-verify-reality` tallies `stale` itself.
 
 Confirm: `✓ Session open. Let's go.` This sub-skill is then done.
