@@ -5,6 +5,11 @@ Step 1 (OBSERVE) through Step 4 (lock). **Input:** `namespace`.
 
 Rules that hold throughout: the script is the only write path for loop files; batch every check
 into the screens below (never a prompt per check); 3–4 tightly scoped goals beat 6–8 broad ones.
+
+**Compass owns the backlog; other planning skills work inside one goal.** Superpowers (or any
+brainstorm/plan skill) never chooses the session's goals and never runs at Step 3. Its plan file is
+the detail behind one goal or one backlog bullet: tick its checkboxes as tasks land, and never copy
+its tasks or open questions into reality's Backlog.
 Maintenance (code review, research, dream, SkillOpt, CLAUDE.md hygiene, skill opportunities)
 never runs here: it is `/compass maintain`.
 
@@ -48,27 +53,14 @@ Right after the brief, run silently `~/.claude/skills/compass/scripts/compass.sh
 
 ### Step 2c — Reality validation
 
-If `stale_bullet_count` is 0, skip. Otherwise load
-`~/.claude/skills/compass/scripts/compass.sh prompt reality-and-hypothesis-validation --section "Step 2c — Reality validation protocol (P0.1)"`
-and follow it before DECIDE.
-
-### Step 2d — Hypothesis validation
-
-If `pending_validations` is empty, skip. Otherwise load the Step 2d section of the same prompt
-(`--section "Step 2d — Hypothesis validation (P1.1)"`).
-
-### Step 2f — Session cooldown
-
-If `last_close` is under `session_cooldown_hours` (default 4) ago, load
-`~/.claude/skills/compass/scripts/compass.sh prompt orient-gates --section "Step 2f — Session hygiene"`
-and follow it (a blocking reason prompt; `acknowledge-cooldown-violation` opens the session
-itself). Otherwise skip.
-
-### Step 2h — Intent drift
-
-If `intent_changed` is true, load
-`~/.claude/skills/compass/scripts/compass.sh prompt orient-gates --section "Step 2h"`
-and follow it. Otherwise skip.
+If `stale_bullet_count` is 0, skip. Otherwise run
+`~/.claude/skills/compass/scripts/compass.sh auto-verify-reality <namespace>`: it stamps every bullet
+it finds evidence for. Show its `screen_markdown` as is (nothing when it is empty). With
+`manual_count` 0, go on to DECIDE. Otherwise wait for the answers: put every **Y** hash in one
+`verify-reality <namespace> '<json array>'` call (Enter on a list with no "Never verified"
+bullet → `verify-reality <namespace> --all-manual`); **N** → ask for the new text and queue a
+`replace` op for close; **D** → queue a `remove` op for close. A "Never verified" bullet needs its
+own answer. Do not go on to DECIDE until every manual bullet has one.
 
 ### Step 3 — DECIDE
 
@@ -90,8 +82,8 @@ Enter to lock, or edit / reorder / retag (e.g. "2E", "drop 3", "add: <goal>").
 ```bash
 ~/.claude/skills/compass/scripts/compass.sh open <namespace> '{"goals": [...], "goal_types": ["E", "X", ...]}'
 ```
-Skip `open` if `acknowledge-cooldown-violation` already opened the session. Put the goals on the
-host's todo list and, as each lands, run
+Put the goals on the host's todo list as the top-level items (plan tasks, if any, nest under their
+goal; they never replace it) and, as each goal lands, run
 `~/.claude/skills/compass/scripts/compass.sh set-goal-status <namespace> '{"index": <0-based>, "done": true}'`.
 If `seeded_count` > 0, say once: `🌱 Seeded <seeded_count> learning(s) from <seed_source>.`
 
@@ -99,7 +91,7 @@ Tally the screens that waited for a response, in one call:
 ```bash
 ~/.claude/skills/compass/scripts/compass.sh tally-prompt <namespace> open <screen>[,<screen>...]
 ```
-Keys: `gate`, `orient`, `hypothesis` (2d), `cooldown` (2f), `drift` (2h), `goals` (3).
+Keys: `gate`, `orient`, `goals` (3).
 `auto-verify-reality` tallies `stale` itself.
 
 Confirm: `✓ Session open. Let's go.` This sub-skill is then done.
