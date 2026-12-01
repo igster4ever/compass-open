@@ -59,11 +59,12 @@ retrieval-staleness decay. Nothing to show or act on.
 If `stale_bullet_count` is 0, skip. Otherwise run
 `~/.claude/skills/compass/scripts/compass.sh auto-verify-reality <namespace>`: it stamps every bullet
 it finds evidence for. Show its `screen_markdown` as is (nothing when it is empty). With
-`manual_count` 0, go on to DECIDE. Otherwise wait for the answers: put every **Y** hash in one
+`manual_count` 0, go on to DECIDE. Otherwise do not stop for answers: carry the questions into the
+Step 3 screen, so one reply answers both. Once they come back, put every **Y** hash in one
 `verify-reality <namespace> '<json array>'` call (Enter on a list with no "Never verified"
 bullet → `verify-reality <namespace> --all-manual`); **N** → ask for the new text and queue a
 `replace` op for close; **D** → queue a `remove` op for close. A "Never verified" bullet needs its
-own answer. Do not go on to DECIDE until every manual bullet has one.
+own answer. Do not lock (Step 4) until every manual bullet has one.
 
 ### Step 3 — DECIDE
 
@@ -72,7 +73,10 @@ and tactical backlog. Each goal names an observable deliverable; rewrite any "lo
 investigate / work on" goal into one. Order by execution sequence (dependencies first, structural
 before additive, riskier first) and add `*Order: <reason>*`. Tag each goal `E` (exploit) or `X`
 (explore). Never propose a goal that only `close-apply` can do (condense reality, re-bucket
-backlog): close-prepare carries those as `close_steps`. One screen:
+backlog): close-prepare carries those as `close_steps`. One screen. With manual
+bullets from Step 2c, put their `screen_markdown` questions first and end with "Answer Y/N/D per
+hash, then Enter to lock the goals below, or edit them". Never hold the goals back for the answers:
+they rest on the brief, not on the validation.
 
 ```
 1. <goal> [E]
@@ -95,7 +99,7 @@ Tally the screens that waited for a response, in one call:
 ```bash
 ~/.claude/skills/compass/scripts/compass.sh tally-prompt <namespace> open <screen>[,<screen>...]
 ```
-Keys: `gate`, `orient`, `goals` (3), and `question` for any extra question that waited for an
+Keys: `gate`, `orient`, `goals` (3; the combined validation and goals screen counts once), and `question` for any extra question that waited for an
 answer (e.g. which strategic item to pull up).
 `auto-verify-reality` tallies `stale` itself.
 
